@@ -1,4 +1,11 @@
-import type { KeyAction, KeyboardLayout, Layer, ProjectConfig } from './types'
+import type {
+  ChordDefinition,
+  KeyAction,
+  KeyboardLayout,
+  Layer,
+  ProjectConfig,
+} from './types'
+import { pruneChords, referencedChordGroups } from './chords'
 import { resolveLayout } from './resolveLayout'
 
 function escapeAliasName(name: string): string {
@@ -39,9 +46,18 @@ function formatRow(
   return keys.map((k) => actionToKanata(layer.bindings[k.id])).join('  ')
 }
 
+function chordToKanata(chord: ChordDefinition): string {
+  const entries = chord.entries.map(
+    (entry) =>
+      `  (${entry.keys.join(' ')}) ${actionToKanata(entry.action)}`,
+  )
+  return `(defchords ${escapeAliasName(chord.name)} ${chord.timeoutMs}\n${entries.join('\n')}\n)`
+}
+
 export function exportKanataConfig(config: ProjectConfig): string {
   const layout = resolveLayout(config)
   const maxRow = Math.max(...layout.keys.map((k) => k.row), 0)
+  const chords = pruneChords(config.chords, referencedChordGroups(config))
 
   const defsrcRows: string[] = []
   for (let row = 0; row <= maxRow; row++) {
@@ -72,6 +88,7 @@ export function exportKanataConfig(config: ProjectConfig): string {
     defsrcRows.join('\n'),
     ')',
     '',
+    ...chords.map((chord) => `${chordToKanata(chord)}\n`),
     ...layerBlocks.flatMap((block, i) => (i === 0 ? [block] : ['', block])),
     '',
   ].join('\n')

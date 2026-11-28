@@ -146,7 +146,8 @@ function renameLayerRefs(
 }
 
 export default function App() {
-  const [restored] = useState(loadActive)
+  const [savedBoards, setSavedBoards] = useState<SavedBoard[]>(loadBoards)
+  const [restored] = useState(() => loadActive(savedBoards))
   const [config, setConfig] = useState<ProjectConfig>(
     () => restored?.config ?? createDefaultConfig('km40'),
   )
@@ -176,7 +177,6 @@ export default function App() {
   const [boardEditor, setBoardEditor] = useState<{ anchor: Anchor } | null>(null)
   const [boardDraft, setBoardDraft] = useState('')
   const [boardPopoverPos, setBoardPopoverPos] = useState<Position | null>(null)
-  const [savedBoards, setSavedBoards] = useState<SavedBoard[]>(loadBoards)
   const [activeBoardId, setActiveBoardId] = useState<string | null>(
     restored?.boardId ?? null,
   )

@@ -48,11 +48,20 @@ export interface Layer {
   bindings: Record<string, KeyAction>
 }
 
+/** A (defchords …) group imported from a .kbd file. */
+export interface ChordDefinition {
+  name: string
+  timeoutMs: number
+  entries: { keys: string[]; action: KeyAction }[]
+}
+
 export interface ProjectConfig {
   layoutId: string
   layers: Layer[]
   activeLayerId: string
   selectedKeyId: string | null
+  /** Chord groups from the source config, preserved across export. */
+  chords?: ChordDefinition[]
   /** Optional runtime layout when importing a .kbd that is not a known board */
   customLayout?: KeyboardLayout
 }

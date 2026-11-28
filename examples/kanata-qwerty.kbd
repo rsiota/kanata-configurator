@@ -1,0 +1,111 @@
+;; QWERTY conversion of Ben Vallack's Graphite config (~/Downloads/kanata.kbd).
+;; Tap outputs follow QWERTY. Hold actions, layers and chord positions are
+;; unchanged from the original:
+;;   lctl: w, o   lalt: e, i   lmet: r   rmet: u
+;;   l_sys1: d    l_sys2: s, l   l_num: a, ;   l_cmd: f
+;;   chords: underscore on s/d/f, apos on j/k
+;;   cmd/sys1/sys2/num layers and the space tap-hold are untouched.
+
+(defsrc
+  IntlBackslash  1    2    3    4    5       6    7    8    9    0       -    =    bspc
+  tab            q    w    e    r    t       y    u    i    o    p       [    ]    ret
+  caps           a    s    d    f    g       h    j    k    l    ;       '    \
+  lsft   `       z    x    c    v    b       n    m    ,    .    /       rsft
+  lctl           lalt lmet          spc            rmet ralt
+)
+
+(defvar
+  ;; Note: consider using different time values for your different fingers.
+  ;; For example, your pinkies might be slower to release keys and index
+  ;; fingers faster.
+  tap-time 200
+  hold-time 200
+  hold-time-slow 300
+)
+
+(defalias
+  meh  (multi ctl alt sft)
+  tmeh (tap-hold $tap-time $hold-time spc @meh)
+  l_cmd (layer-toggle cmd)
+  l_sys1 (layer-toggle sys1)
+  l_sys2 (layer-toggle sys2)
+  l_num (layer-toggle num)
+
+  ;; QWERTY taps with the original hold action at the same physical position.
+  w_ctl (tap-hold $tap-time $hold-time-slow w lctl)
+  e_alt (tap-hold $tap-time $hold-time e lalt)
+  r_met (tap-hold $tap-time $hold-time r lmet)
+  u_rmet (tap-hold $tap-time $hold-time u rmet)
+  i_alt (tap-hold $tap-time $hold-time i lalt)
+  o_ctl (tap-hold $tap-time $hold-time-slow o lctl)
+  a_num (tap-hold $tap-time $hold-time-slow a @l_num)
+  l_dual (tap-hold $tap-time $hold-time l @l_sys2)
+  semi_num (tap-hold $tap-time $hold-time-slow ; @l_num)
+  s_sys2 (tap-hold $tap-time $hold-time s @l_sys2)
+  d_sys1 (tap-hold $tap-time $hold-time d @l_sys1)
+  f_cmd (tap-hold $tap-time $hold-time f @l_cmd)
+
+  ;; Chord keys: single taps output the QWERTY letter at that position.
+  c_uz_s (chord underscore s)
+  c_uz_d (chord underscore d)
+  c_uz_f (chord underscore f)
+  c_apos_j (chord apos j)
+  c_apos_k (chord apos k)
+
+  d_h (tap-hold $tap-time $hold-time del home)
+  p_e (tap-hold $tap-time $hold-time M-[ end)
+)
+
+(defchords underscore 15
+  (s    ) @s_sys2
+  (  d  ) @d_sys1
+  (    f) @f_cmd
+  (s d  ) -
+  (  d f) z
+)
+
+(defchords apos 15
+  (j  ) j
+  (  k) k
+  (j k) '
+)
+
+(deflayer qwerty
+  IntlBackslash  1    2    3    4    5       6    7    8    9    0       -    =    bspc
+  tab            q    @w_ctl @e_alt @r_met t       y    @u_rmet @i_alt @o_ctl p       [    ]    ret
+  caps           @a_num @c_uz_s @c_uz_d @c_uz_f g       h    @c_apos_j @c_apos_k @l_dual @semi_num '    \
+  lsft   `       z    x    c    v    b       n    m    ,    .    /       rsft
+  lctl           lalt lmet          @tmeh          rmet ralt
+)
+
+(deflayer cmd
+  XX   XX   XX     XX        XX     XX     XX    XX     XX    XX      XX     XX    XX    XX
+  XX   tab   esc    C-S-tab   C-tab  XX    XX    M-c    up    bspc    M-v    XX    XX    XX
+  XX   M-tab   @d_h   @p_e      M-]    C-M-S-4    XX    left   down  right   ret    XX    XX
+  XX   XX   XX     XX        XX     XX    XX     lsft     XX    XX      XX     XX    XX
+  XX   XX   XX lmet XX XX
+)
+
+(deflayer sys1
+  XX         XX    XX    XX    XX    XX      XX    XX    XX    XX    XX     XX    XX    XX
+  XX         S-1   A-3   S-3   S-4   S-5     S-6   S-7   S-8   S-9   S-0    XX    XX    XX
+  XX         `     S-2   -     \     S-\     XX    S-;   ;     [     ]      XX    XX
+  XX   XX    XX    XX    XX    XX    XX      lsft    +     =     S-[   S-]    XX
+  XX   XX    XX lmet XX XX
+)
+
+(deflayer sys2
+  XX        XX   XX    XX     XX     XX       XX    XX    XX    XX     XX    XX    XX    XX
+  XX        XX   XX    A-]    S-A-]    M-v       XX    XX    XX    XX     XX    XX    XX    XX
+  XX        XX   XX    A-[    S-A-[     XX     XX       XX    XX    XX    XX   XX     XX
+  XX   XX   XX   XX    XX     M-c    XX     lsft     XX    XX      XX     XX    XX
+  XX   XX   XX lmet XX XX
+)
+
+(deflayer num
+  XX         XX    XX   XX     XX     XX       XX    XX    XX    XX    XX    XX    XX    XX
+  XX         XX    XX   XX     XX     XX       XX    7     8     9     0     XX    XX    XX
+  XX         XX    XX   XX     XX     XX       XX    4     5     6     .     XX    XX
+  XX   XX    XX    XX   XX     XX     XX     lsft    1     2     3     XX    XX
+  XX   XX    XX lmet XX XX
+)

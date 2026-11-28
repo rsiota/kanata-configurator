@@ -1,5 +1,6 @@
 import { atom, isList, parseKanataSource, type Sexp } from './sexp'
 import type {
+  ChordDefinition,
   KeyAction,
   KeyboardLayout,
   Layer,
@@ -169,6 +170,7 @@ export function importKanataConfig(
   const aliases: Record<string, Sexp> = {}
   let defsrcForm: Sexp[] | null = null
   const layerForms: { name: string; actions: Sexp[] }[] = []
+  const chordForms: Sexp[][] = []
 
   for (const form of forms) {
     if (!isList(form) || form.length === 0) continue
@@ -189,6 +191,8 @@ export function importKanataConfig(
         name: atom(form[1]),
         actions: form.slice(2),
       })
+    } else if (head === 'defchords') {
+      chordForms.push(form)
     }
   }
 
@@ -225,6 +229,24 @@ export function importKanataConfig(
 
   const ctx = { vars, aliases, resolving: new Set<string>() }
 
+  // Resolve aliases and vars inside chord groups so the exported config can
+  // emit self-contained (defchords …) blocks without a matching defalias.
+  const chords: ChordDefinition[] = chordForms.map((form) => ({
+    name: atom(form[1]),
+    timeoutMs: parseNumber(atom(form[2]), vars),
+    entries: (() => {
+      const entries: ChordDefinition['entries'] = []
+      for (let i = 3; i + 1 < form.length; i += 2) {
+        const keyEntry = form[i]
+        entries.push({
+          keys: isList(keyEntry) ? keyEntry.map(atom) : [atom(keyEntry)],
+          action: parseAction(form[i + 1], ctx),
+        })
+      }
+      return entries
+    })(),
+  }))
+
   const layers: Layer[] = layerForms.map((layer, index) => {
     if (layer.actions.length !== layout.keys.length) {
       warnings.push(
@@ -254,6 +276,7 @@ export function importKanataConfig(
       layers,
       activeLayerId: layers[0].id,
       selectedKeyId: null,
+      ...(chords.length ? { chords } : {}),
     },
     warnings,
   }

@@ -3,6 +3,17 @@
 A visual editor for Kanata keymaps. Build a board, edit bindings, and export
 `kanata.kbd`.
 
+### Example configs
+
+- `examples/kanata-off.kbd` — compact 38-key board.
+- `examples/kanata-qwerty.kbd` — Ben Vallack's Graphite config converted to
+  QWERTY taps, with its hold actions, layers and chord groups kept at the same
+  physical positions. Import it with **Import** to get it as a new board.
+
+Importing a config preserves `(defchords …)` groups: they are exported again
+with their actions resolved, so chorded boards keep working after editing or
+**Restart Kanata**.
+
 ## Live reload bridge (macOS)
 
 The **Restart Kanata** button posts the current source to a small local service,
@@ -66,6 +77,12 @@ dropdown, name it, and the binding points to the new layer immediately. The
 hold half of a tap-hold can also be changed to a key or layer action.
 
 ### Root LaunchDaemon without a password prompt
+
+If you see `pkill: signalling pid …: Operation not permitted`, the bridge is
+still using its default restart command, which cannot signal a root-owned
+Kanata process. Use the sudo `launchctl kickstart` command below and set
+`KANATA_CONFIG_PATH` to the file the daemon actually loads (here
+`~/.config/kanata/kanata-off.kbd`, not `kanata.kbd`).
 
 If Kanata runs as a system daemon, `launchctl kickstart` needs root. Grant only
 that exact command via sudoers:
