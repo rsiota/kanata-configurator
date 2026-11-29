@@ -185,6 +185,22 @@ const server = http.createServer(async (req, res) => {
       return
     }
 
+    // pkill counts a root-owned process as matched even when the signal is
+    // denied, so the default command exits 0 while the old Kanata keeps
+    // running with the old config. Report that as a failure, not a restart.
+    if (
+      process.env.KANATA_RESTART_COMMAND === undefined &&
+      /operation not permitted|permission denied/i.test(stderr)
+    ) {
+      send(res, 502, {
+        error:
+          'Config written, but Kanata could not be signalled. It may be running as root — see "Root LaunchDaemon without a password prompt" in README.md.',
+        stdout,
+        stderr,
+      })
+      return
+    }
+
     // launchctl kickstart can return success even when the daemon exits a few
     // seconds later. Confirm a kanata process survived the restart.
     if (restartCommand && verifyCommand) {

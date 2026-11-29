@@ -78,9 +78,10 @@ hold half of a tap-hold can also be changed to a key or layer action.
 
 ### Root LaunchDaemon without a password prompt
 
-If you see `pkill: signalling pid …: Operation not permitted`, the bridge is
-still using its default restart command, which cannot signal a root-owned
-Kanata process. Use the sudo `launchctl kickstart` command below and set
+If the button reports `Config written, but Kanata could not be signalled` with
+`pkill: signalling pid …: Operation not permitted`, the bridge is still using
+its default restart command, which cannot signal a root-owned Kanata process.
+Use the sudo `launchctl kickstart` command below and set
 `KANATA_CONFIG_PATH` to the file the daemon actually loads (here
 `~/.config/kanata/kanata-off.kbd`, not `kanata.kbd`).
 
