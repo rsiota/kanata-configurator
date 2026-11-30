@@ -1,3 +1,4 @@
+import { normalizeDefsrcKey } from './defsrc'
 import type {
   ChordDefinition,
   KeyAction,
@@ -63,7 +64,9 @@ export function exportKanataConfig(config: ProjectConfig): string {
   for (let row = 0; row <= maxRow; row++) {
     const keys = layout.keys.filter((k) => k.row === row)
     if (keys.length === 0) continue
-    defsrcRows.push('  ' + keys.map((k) => k.defsrc).join('  '))
+    defsrcRows.push(
+      '  ' + keys.map((k) => normalizeDefsrcKey(k.defsrc)).join('  '),
+    )
   }
 
   const layerBlocks = config.layers.map((layer) => {

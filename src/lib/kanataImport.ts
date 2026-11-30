@@ -1,3 +1,4 @@
+import { normalizeDefsrcKey } from './defsrc'
 import { atom, isList, parseKanataSource, type Sexp } from './sexp'
 import type {
   ChordDefinition,
@@ -203,7 +204,13 @@ export function importKanataConfig(
     throw new Error('No (deflayer …) found in kanata config')
   }
 
-  const defsrcKeys = defsrcForm.slice(1).map(atom)
+  const rawDefsrcKeys = defsrcForm.slice(1).map(atom)
+  const defsrcKeys = rawDefsrcKeys.map(normalizeDefsrcKey)
+  if (rawDefsrcKeys.some((key) => key !== normalizeDefsrcKey(key))) {
+    warnings.push(
+      'Normalized a literal "\\n" defsrc token to a single backslash; Kanata expects a bare backslash key.',
+    )
+  }
   const invalidDefsrc = defsrcKeys.filter((key) =>
     /^(XX|_)$/i.test(key),
   )
@@ -212,7 +219,9 @@ export function importKanataConfig(
       `Invalid key in (defsrc): ${invalidDefsrc[0]}. defsrc must list physical keys; use XX only in layer bindings.`,
     )
   }
-  const rows = parseDefsrcRows(source, defsrcForm)
+  const rows = parseDefsrcRows(source, defsrcForm).map((row) =>
+    row.map(normalizeDefsrcKey),
+  )
   const flatFromRows = rows.flat()
   if (flatFromRows.length !== defsrcKeys.length) {
     warnings.push(

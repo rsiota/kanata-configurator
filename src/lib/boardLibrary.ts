@@ -3,6 +3,7 @@ import {
   referencedChordGroups,
   type ChordRefs,
 } from './chords'
+import { repairDefsrcKeys } from './defsrc'
 import type { ChordDefinition, ProjectConfig, SavedBoard } from './types'
 
 const STORAGE_KEY = 'layr.boards.v1'
@@ -79,7 +80,7 @@ export function loadBoards(): SavedBoard[] {
     const valid = parsed.filter(isSavedBoard)
     return valid.map((board) => ({
       ...board,
-      config: repairChordGroups(board.config, valid),
+      config: repairDefsrcKeys(repairChordGroups(board.config, valid)),
     }))
   } catch {
     return []
@@ -108,7 +109,7 @@ export function loadActive(boards: SavedBoard[]): ActiveState | null {
     const active = parsed as Partial<ActiveState>
     if (!active.config || !Array.isArray(active.config.layers)) return null
     return {
-      config: repairChordGroups(active.config, boards),
+      config: repairDefsrcKeys(repairChordGroups(active.config, boards)),
       boardId: typeof active.boardId === 'string' ? active.boardId : null,
     }
   } catch {
